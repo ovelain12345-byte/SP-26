@@ -1,0 +1,85 @@
+#include <iostream>
+#include <Windows.h>
+#include <conio.h>
+using namespace std;
+bool CheckIsMove(int map[][3], int player, int y, int x) {
+	if (map[y][x] != 0) {
+		return true;
+	}
+	map[y][x] = player;
+	return false;
+}
+void MovePlayerOnMap(int map[][3], int player) {
+	if (player == 1) {
+		cout << "Ходит: X";
+	}
+	else {
+		cout << "Ходит: O";
+	}  
+	bool isMove = true;
+	while (isMove) {
+		char move = _getch();
+		switch (move) {
+		case '1':
+			isMove = CheckIsMove(map, player, 0, 0);
+			break;
+		case '2':
+			isMove = CheckIsMove(map, player, 0, 1);
+			break;
+		case '3':
+			isMove = CheckIsMove(map, player, 0, 2);
+			break;
+		case '4':
+			isMove = CheckIsMove(map, player, 1, 0);
+			break;
+		case '5':
+			isMove = CheckIsMove(map, player, 1, 1);
+			break;
+		case '6':
+			isMove = CheckIsMove(map, player, 1, 2);
+			break;
+		case '7':
+			isMove = CheckIsMove(map, player, 2, 0);
+			break;
+		case '8':
+			isMove = CheckIsMove(map, player, 2, 1);
+			break;
+		case '9':
+			isMove = CheckIsMove(map, player, 2, 2);
+			break;
+		}
+	}
+}
+void RenderMap(int map[][3]) {
+	for (int y = 0; y < 3; y++) {
+		for (int x = 0; x < 3; x++) {
+			if (map[y][x] == 0) {
+				cout << "\x1b[90m# \x1b[0m";
+			}
+			else if (map[y][x] == 1) {
+				cout << "\x1b[91mX \x1b[0m";
+			}
+			else if (map[y][x] == 2) {
+				cout << "\x1b[94mO \x1b[0m";
+			}
+		}
+		cout << endl;
+	}
+}
+int main() {
+	int player = 1;
+	SetConsoleCP(65001);
+	SetConsoleOutputCP(65001);
+
+	int map[3][3] = {
+		{0,0,0},
+		{0,0,0},
+		{0,0,0}
+	};
+	while (true) {
+		system("cls");
+		RenderMap(map);
+		MovePlayerOnMap(map, player);
+		player = player == 1 ? player = 2 : player = 1;
+	}
+}
