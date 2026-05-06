@@ -3,7 +3,41 @@
 #include <conio.h>
 
 using namespace std;
-int checkWin(int map[][3]) {
+string swapColor() {
+	system("Cls");
+	cout << "1 | Синий\n";
+	cout << "2 | Красный\n";
+	cout << "3 | Белый\n";
+	cout << "4 | Пурпурный\n";
+	cout << "5 | Фиолетовый\n";
+	int choose;
+	cin >> choose;
+	switch (choose)
+	{
+	case 1:
+		//синий
+		return "\x1b[94m";
+		break;
+	case 2:
+		//красный
+		return "\x1b[91m";
+		break;
+	case 3:
+		//Белый
+		return "\x1b[0m";
+		break;
+	case 4:
+		//пурпурный
+		return "\x1b[95m";
+	case 5:
+		//циан
+		return "\x1b[96m";
+	default:
+		break;
+	}
+	return 0;
+}
+int checkWin(int map[][3], string colorSimvolP1, string colorSimvolP2, char simvolP1, char simvolP2) {
 	int score = 0;
 	if (map[0][0] == 1 and map[0][1] == 1 and map[0][2] == 1 or map[1][0] == 1 and map[1][1] == 1 and map[1][2] == 1 or map[2][0] == 1 and map[2][1] == 1 and map[2][2] == 1 or map[0][0] == 1 and map[1][1] == 1 and map[2][2] == 1 or map[0][2] == 1 and map[1][1] == 1 and map[2][0] == 1 or map[0][2] == 1 and map[1][2] == 1 and map[2][2] == 1 or map[0][1] == 1 and map[1][1] == 1 and map[2][1] == 1 or map[0][0] == 1 and map[1][0] == 1 and map[2][0] == 1) {
 		system("cls");
@@ -12,16 +46,16 @@ int checkWin(int map[][3]) {
 				if (map[y][x] == 0) {
 					cout << "\x1b[90m# \x1b[0m";
 				}
-				else if (map[y][x] == 1) {
-					cout << "\x1b[91mX \x1b[0m";
+				else if (map[y][x] == 1) { 
+					cout << colorSimvolP1 << simvolP1 << " \x1b[0m";
 				}
 				else if (map[y][x] == 2) {
-					cout << "\x1b[94mO \x1b[0m";
+					cout << colorSimvolP2 << simvolP2 << " \x1b[0m";
 				}
 			}
 			cout << endl;
 		}
-		cout << "\nПобедил \x1b[91mX\x1b[0m!";
+		cout << "\nПобедил " << colorSimvolP1 << simvolP1 << " \x1b[0m!";
 		for (int y = 0; y < 3; y++) {
 			for (int x = 0; x < 3; x++) {
 				map[y][x] = 0;
@@ -39,15 +73,15 @@ int checkWin(int map[][3]) {
 					cout << "\x1b[90m# \x1b[0m";
 				}
 				else if (map[y][x] == 1) {
-					cout << "\x1b[91mX \x1b[0m";
+					cout << colorSimvolP1 << simvolP1<< " \x1b[0m";
 				}
 				else if (map[y][x] == 2) {
-					cout << "\x1b[94mO \x1b[0m";
+					cout << colorSimvolP2 << simvolP2 << " \x1b[0m";
 				}
 			}
 			cout << endl;
 		}
-		cout << "\nПобедил \x1b[94mO \x1b[0m!";
+		cout << "\nПобедил " << colorSimvolP2 << simvolP2 << "\x1b[0m!";
 		for (int y = 0; y < 3; y++) {
 			for (int x = 0; x < 3; x++) {
 				map[y][x] = 0;
@@ -68,6 +102,7 @@ int checkWin(int map[][3]) {
 	if (score == 9) {
 		return 3;
 	}
+	return 0;
 }
 bool CheckIsMove(int map[][3], int player, int y, int x) {
 	if (map[y][x] != 0) {
@@ -117,51 +152,162 @@ void MovePlayerOnMap(int map[][3], int player) {
 		}
 	}
 }
-void RenderMap(int map[][3]) {
+void RenderMap(int map[][3], string colorSimvolP1, string colorSimvolP2, char  simvolP1, char simvolP2) {
 	for (int y = 0; y < 3; y++) {
 		for (int x = 0; x < 3; x++) {
 			if (map[y][x] == 0) {
 				cout << "\x1b[90m# \x1b[0m";
 			}
 			else if (map[y][x] == 1) {
-				cout << "\x1b[91mX \x1b[0m";
+				cout << colorSimvolP1 << simvolP1 << " \x1b[0m";
 			}
 			else if (map[y][x] == 2) {
-				cout << "\x1b[94mO \x1b[0m";
+				cout << colorSimvolP2 << simvolP2 << " \x1b[0m";
 			}
 		}
 		cout << endl;
 	}
 }
 int main() {
-	float addscoreX = 0;
-	float addscoreO = 0;
-	int player = 1;
 	setlocale(0, "");
-
-	int map[3][3] = {
-		{0,0,0},
-		{0,0,0},
-		{0,0,0}
-	};
+	int player1 = 1;
+	int player2 = 2;
+	char simvolP1 = 'X';
+	char simvolP2 = 'O';
+	string nickP1 = "Игрок 1";
+	string nickP2 = "Игрок 2";
+	string colorSimvolP1 = "\x1b[0m";
+	string colorSimvolP2 = "\x1b[0m";
+	float statisticsP1 = 0;
+	float statisticsP2 = 0;
+	setlocale(0, "");
+	//Меню
 	while (true) {
+		int map[3][3] = {
+			{0,0,0},
+			{0,0,0},
+			{0,0,0}
+		};
 		system("cls");
-		RenderMap(map);
-		MovePlayerOnMap(map, player);
-		if (checkWin(map) == 1) {
-			addscoreX = addscoreX + 5;
-			addscoreO = addscoreO - 6;
+		cout << "1 | Старт\n2 | Настройки\n3 | Статистика\n";
+		int start;
+		cin >> start;
+		switch (start) {
+		case 1:
+			//Старт
+			while (true) {
+				system("cls");
+				RenderMap(map, colorSimvolP1, colorSimvolP2, simvolP1, simvolP2);
+				MovePlayerOnMap(map, player1);
+				if (checkWin(map, colorSimvolP1, colorSimvolP2, simvolP1, simvolP2) == 1) {
+					statisticsP1 = statisticsP1 + 5;
+					statisticsP2 = statisticsP2 - 6;
+					break;
+				}
+				else if (checkWin(map, colorSimvolP1, colorSimvolP2, simvolP1, simvolP2) == 2) {
+					statisticsP1 = statisticsP1 - 6;
+					statisticsP2 = statisticsP2 + 5;
+					break;
+
+				}
+				else if (checkWin(map, colorSimvolP1, colorSimvolP2, simvolP1, simvolP2) == 3) {
+					statisticsP1 = statisticsP1 - 1,2;
+					statisticsP2 = statisticsP2 - 1,2;
+					break;
+				}
+				player1 = player1 == 1 ? player1 = 2 : player1 = 1;
+			}
+			break;
+		case 2:
+			//Настройки
+			while (true) {
+		system("Cls");
+		cout << "Настройки \n";
+		cout << "1 | Настройки игрока " << nickP1 << endl;
+		cout << "2 | Настройки игрока " << nickP2 << endl;
+		cout << "0 | Выйти " << endl;
+		int menu;
+		int choose;
+		cin >> menu;
+		if (menu == 0) {
+			break;
 		}
-		else if (checkWin(map) == 2) {
-			addscoreO = addscoreO + 5;
-			addscoreX = addscoreX - 6;
+		switch (menu) {
+		case 1:
+			system("Cls");
+			cout << "Настройки игрока " << nickP1 << endl;
+			cout << "1 | Сменить цвет символа \n";
+			cout << "2 | Сменить ник игрока \n";
+			cout << "3 | Сменить символ игрока \n";
+			cin >> choose;
+			switch (choose)
+			{
+			case 1:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена цвет символа
+				colorSimvolP1 = swapColor();
+				break;
+			case 2:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена ника игрока
+				cin >> nickP1;
+				break;
+			case 3:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена символа игрока
+				cin >> simvolP1;
+				break;
+
+			default:
+				break;
+			}
+			break;
+		case 2:
+			system("Cls");
+			cout << "Настройки игрока " << nickP1 << endl;
+			cout << "1 | Сменить цвет символа \n";
+			cout << "2 | Сменить ник игрока \n";
+			cout << "3 | Сменить символ игрока \n";
+			cin >> choose;
+			switch (choose)
+			{
+			case 1:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена цвет символа
+				colorSimvolP2 = swapColor();
+				break;
+			case 2:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена ника игрока
+				cin >> nickP2;
+				break;
+			case 3:
+				system("Cls");
+				cout << "Ввод: ";
+				//смена символа игрока
+				cin >> simvolP2;
+				break;
+			default:
+				break;
+			}
+		default:
+			break;
+	}
 
 		}
-		else if (checkWin(map) == 3) {
-			addscoreO = addscoreO - 1.2;
-			addscoreX = addscoreX - 1.2;
-			return 0;
+			break;
+		case 3:
+			system("cls");
+			cout << "Статистика " << nickP1 << " " << statisticsP1 << endl;
+			cout << "Статистика " << nickP2 << " " << statisticsP2 << endl;
+			break;
+		default:
+			break;
 		}
-		player = player == 1 ? player = 2 : player = 1;
 	}
 }
