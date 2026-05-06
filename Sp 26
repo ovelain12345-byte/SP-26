@@ -33,9 +33,9 @@ string swapColor() {
 		//циан
 		return "\x1b[96m";
 	default:
+		return "\x1b[0m";
 		break;
 	}
-	return 0;
 }
 int checkWin(int map[][3], string colorSimvolP1, string colorSimvolP2, char simvolP1, char simvolP2) {
 	int score = 0;
@@ -295,10 +295,7 @@ int main() {
 			default:
 				break;
 			}
-		default:
-			break;
-	}
-
+		}
 		}
 			break;
 		case 3:
